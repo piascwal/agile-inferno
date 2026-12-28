@@ -1,0 +1,113 @@
+.recrutement {
+  justify-content: center;
+}
+.recrutement h2 {
+  font-size: clamp(36px, 10.5vw, 54px);
+  text-align: center;
+  text-shadow: 0 3px 14px #0008;
+}
+.candidats {
+  display: grid;
+  gap: 12px;
+  flex: 0 1 560px;
+  min-height: 0;
+  grid-auto-rows: minmax(0, 1fr);
+}
+.candidat {
+  display: flex;
+  min-height: 0;
+  border-radius: 20px;
+  overflow: hidden;
+  text-align: left;
+  background: var(--os);
+  color: var(--encre);
+  box-shadow: 0 6px 0 #b99f8d;
+  transition:
+    transform 0.12s,
+    opacity 0.25s;
+  animation: distribue 0.42s calc(var(--i) * 70ms) backwards var(--sortie);
+}
+.candidat:active,
+.candidat.retenu {
+  transform: translateY(4px);
+}
+.decidee .candidat:not(.retenu) {
+  opacity: 0.2;
+}
+.candidat .cadre {
+  flex: 0 0 36%;
+  position: relative;
+}
+.candidat .cadre .portrait {
+  position: absolute;
+  inset: 0;
+}
+.fiche {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  padding: 10px 14px;
+}
+.fiche b {
+  font-stretch: 68%;
+  font-weight: 900;
+  font-size: 25px;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+.fiche small,
+.profil small {
+  font-size: 13px;
+  font-weight: 600;
+}
+.fiche q,
+.profil q {
+  quotes: none;
+  font-size: 15.5px;
+  line-height: 1.2;
+}
+.fiche em,
+.profil em {
+  font-style: normal;
+  font-weight: 800;
+  font-size: 14.5px;
+  line-height: 1.15;
+  color: #b92a08;
+}
+.fiche .effets,
+.profil .effets {
+  justify-content: flex-start;
+}
+@media (max-height: 720px) {
+  .fiche {
+    gap: 3px;
+    padding-block: 6px;
+  }
+  .fiche small {
+    display: none;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .recrutement {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .recrutement h2 {
+    font-size: 30px;
+  }
+  .candidats {
+    flex: 1;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    grid-auto-rows: 1fr;
+  }
+  .candidat {
+    flex-direction: column;
+  }
+  .candidat .cadre {
+    flex-basis: 40%;
+  }
+}

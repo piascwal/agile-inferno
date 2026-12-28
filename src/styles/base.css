@@ -1,0 +1,241 @@
+:root {
+  --encre: #1c0a16;
+  --nuit: #140a12;
+  --os: #fff1df;
+  --feu: #ff4a1c;
+  --braise: #ffb02c;
+  --equipe: #ffc83d;
+  --code: #3de0b0;
+  --direction: #ff7eb6;
+  --baisse: #ff5a4a;
+  --bord: max(14px, env(safe-area-inset-left));
+  --ressort: cubic-bezier(0.2, 1.5, 0.4, 1);
+  --sortie: cubic-bezier(0.16, 1, 0.3, 1);
+  font-family: 'Archivo Variable', system-ui, sans-serif;
+  color: var(--os);
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--nuit);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+#app {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+button:focus-visible,
+input:focus-visible + i {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+h1,
+h2,
+h3 {
+  font-stretch: 62%;
+  font-weight: 900;
+  text-transform: uppercase;
+  line-height: 0.88;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.icone {
+  width: 1em;
+  height: 1em;
+  fill: currentColor;
+  flex: none;
+}
+.led {
+  font-family: 'Doto Variable', monospace;
+  font-weight: 900;
+  color: #ff6a3c;
+  text-shadow: 0 0 12px #ff4a1c;
+  letter-spacing: -0.04em;
+}
+.rond {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 19px;
+  background: rgb(255 241 223 / 0.1);
+  transition:
+    background 0.15s,
+    transform 0.15s;
+}
+.rond:active {
+  transform: scale(0.9);
+}
+@media (hover: hover) {
+  .rond:hover {
+    background: rgb(255 241 223 / 0.22);
+  }
+}
+[data-jauge='equipe'] {
+  --teinte: var(--equipe);
+}
+[data-jauge='code'] {
+  --teinte: var(--code);
+}
+[data-jauge='direction'] {
+  --teinte: var(--direction);
+}
+
+/* Boutons de décision : des touches d'ascenseur, franches et épaisses. */
+.choix {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 84px;
+  padding: 12px 10px 10px;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 8px;
+  background: var(--os);
+  color: var(--encre);
+  box-shadow: 0 6px 0 #b99f8d;
+  transition:
+    transform 0.09s,
+    box-shadow 0.09s,
+    opacity 0.2s,
+    background 0.15s;
+}
+.choix b {
+  font-stretch: 80%;
+  font-weight: 800;
+  font-size: clamp(16px, 4.6vw, 20px);
+  line-height: 1.05;
+  text-align: center;
+  text-wrap: balance;
+}
+.choix:active,
+.choix.retenu {
+  transform: translateY(5px);
+  box-shadow: 0 1px 0 #b99f8d;
+}
+.choix:disabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
+.choix.lancer {
+  background: var(--feu);
+  color: #fff;
+  box-shadow: 0 6px 0 #9c2407;
+}
+.choix.lancer:active {
+  box-shadow: 0 1px 0 #9c2407;
+}
+.choix.lancer b {
+  font-stretch: 66%;
+  font-weight: 900;
+  font-size: 30px;
+  text-transform: uppercase;
+}
+.effets {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+.pastille {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 13px;
+  font-size: 14px;
+  font-weight: 800;
+  font-stretch: 85%;
+  background: var(--encre);
+  color: var(--teinte, var(--os));
+}
+.pastille.monte {
+  --fleche: #7dff9c;
+}
+.pastille.baisse {
+  --fleche: var(--baisse);
+}
+.pastille:not([data-jauge]) {
+  color: var(--fleche, var(--os));
+}
+.pastille.mystere {
+  color: var(--os);
+  letter-spacing: 0.1em;
+}
+.fleches {
+  display: inline-flex;
+  gap: 1px;
+}
+.fleche {
+  width: 9px;
+  height: 8px;
+  fill: var(--fleche);
+}
+
+.calque:not(:empty) {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+}
+.mise-a-jour {
+  position: absolute;
+  z-index: 55;
+  top: calc(env(safe-area-inset-top) + 64px);
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  white-space: nowrap;
+  padding: 6px 6px 6px 16px;
+  border-radius: 24px;
+  background: var(--os);
+  color: var(--encre);
+  font-size: 14px;
+}
+.mise-a-jour[hidden],
+.table.visible ~ .portes[data-etat='ouvertes'] ~ .mise-a-jour {
+  display: none;
+}
+.mise-a-jour b {
+  padding: 8px 14px;
+  border-radius: 18px;
+  background: var(--feu);
+  color: #fff;
+}
+.version {
+  font-size: 12px;
+  opacity: 0.5;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

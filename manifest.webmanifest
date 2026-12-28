@@ -1,0 +1,15 @@
+{
+  "name": "Agile Inferno",
+  "short_name": "Agile Inferno",
+  "description": "Neuf étages. Une appli à livrer. Aucun survivant.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#140a12",
+  "theme_color": "#140a12",
+  "icons": [
+    { "src": "icone.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icone.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
