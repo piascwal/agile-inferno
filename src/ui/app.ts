@@ -1,5 +1,6 @@
 import type { IdPersonnage } from '../jeu/apparences';
-import { candidats, carteCourante, commence, decide, descend, type Partie } from '../jeu/partie';
+import type { Partie } from '../jeu/etat';
+import { commence, repond } from '../jeu/partie';
 import {
   VIERGE,
   charge,
@@ -9,24 +10,27 @@ import {
   sauve,
   type Progression,
 } from '../jeu/progression';
+import { garde, oublie, reprend } from '../jeu/sauvegarde';
+import { candidats, descend } from '../jeu/soir';
 import { Braises } from '../moteur/braises';
 import { creeAlea, type Alea } from '../moteur/hasard';
 import { miseAJourDisponible } from '../moteur/version';
+import { ajuste } from './ajustement';
 import { Barre } from './barre';
-import { montreVerdict, poseCarte } from './carte';
 import { brancheClavier, ecoute, oublieEcouteurs } from './clavier';
 import { Contexte } from './contexte';
 import { Decor } from './decor';
 import { attends, el, mouvementReduit, trouve } from './dom';
 import { montreFin } from './fin';
+import { Journee } from './journee';
+import { proposeLeTrone } from './finale';
 import { metEnProd } from './livraison';
-import { ouvreCollection, ouvreRecrue, ouvreReglages } from './panneaux';
+import { ouvreCollection, ouvreReglages } from './panneaux';
 import { Portes } from './portes';
 import { choisitRecrue } from './recrutement';
 import { montreTitre } from './titre';
 
 const VERIFICATION_VERSION = 10 * 60 * 1000;
-const CARTES_AVEC_AIDE = 2;
 
 /** Enchaîne les écrans : titre, descente, fin, et on recommence. */
 export class App {
@@ -40,11 +44,7 @@ export class App {
   );
   private zone = el('<main class="zone"></main>');
   private readonly table = el('<div class="table"></div>');
-  private readonly barre = new Barre(
-    this.ctx,
-    () => this.pause(),
-    (id) => ouvreRecrue(this.ctx, this.calque, id),
-  );
+  private readonly barre = new Barre(this.ctx, () => this.pause());
   private progression: Progression = charge();
   private abandonne: (() => void) | undefined;
 
@@ -58,6 +58,7 @@ export class App {
       this.calque,
       this.bandeau,
     );
+    addEventListener('resize', () => ajuste(this.table));
     this.regleAmbiance(1);
     this.braises.demarre();
     brancheClavier();
@@ -79,25 +80,37 @@ export class App {
     while (true) {
       this.ctx.audio.ambiance(0);
       this.table.classList.remove('visible');
-      await montreTitre(this.ctx, this.portes, this.progression, {
+      const gardee = reprend();
+      const raccourcis = {
         collection: () => ouvreCollection(this.ctx, this.calque, this.progression),
         reglages: () => ouvreReglages(this.ctx, this.calque, { efface: () => this.efface() }),
-      });
-      while (await this.descente());
+      };
+      const choix = await montreTitre(
+        this.ctx,
+        this.portes,
+        this.progression,
+        raccourcis,
+        gardee?.etage,
+      );
+      let encore = await this.descente(choix === 'reprise' ? reprend() : undefined);
+      while (encore) encore = await this.descente();
     }
   }
 
   /** Une partie complète. Vrai si le joueur en redemande une tout de suite. */
-  private async descente(): Promise<boolean> {
+  private async descente(gardee?: Partie): Promise<boolean> {
     const alea = creeAlea(Math.floor(Math.random() * 2 ** 32));
-    const depart = commence(
-      {
-        disponibles: disponibles(this.progression),
-        premiereFois: this.progression.parties === 0,
-        ...(this.progression.cicatrice && { cicatrice: this.progression.cicatrice }),
-      },
-      alea,
-    );
+    if (!gardee) oublie();
+    const depart =
+      gardee ??
+      commence(
+        {
+          disponibles: disponibles(this.progression),
+          premiereFois: this.progression.parties === 0,
+          ...(this.progression.cicatrice && { cicatrice: this.progression.cicatrice }),
+        },
+        alea,
+      );
     const abandon = new Promise<undefined>((resolve) => {
       this.abandonne = () => resolve(undefined);
     });
@@ -109,6 +122,7 @@ export class App {
       return false;
     }
     await this.portes.passe('fermees');
+    oublie();
     const bilan = cloture(this.progression, finie);
     this.retiens(bilan.progression);
     return (await montreFin(this.ctx, this.calque, finie, bilan)) === 'rejouer';
@@ -122,9 +136,11 @@ export class App {
     while (p.phase !== 'fini') {
       if (!jeton.vivant) return p;
       this.barre.montre(p);
-      if (p.phase === 'cartes' || p.phase === 'finale') p = await this.tour(p, alea);
+      if (p.phase === 'journee') p = await this.journee(p, alea);
       else if (p.phase === 'livraison')
-        p = (await metEnProd(this.ctx, this.zone, this.barre, p, alea)).partie;
+        p = await metEnProd(this.ctx, this.zone, this.barre, p, alea);
+      else if (p.phase === 'finale')
+        p = repond(p, await proposeLeTrone(this.ctx, this.zone, p), alea).partie;
       else p = await this.change(p, alea);
     }
     if (jeton.vivant) await attends(700);
@@ -149,16 +165,11 @@ export class App {
     return this.jeton;
   }
 
-  private async tour(p: Partie, alea: Alea): Promise<Partie> {
-    const carte = carteCourante(p);
-    this.retiens(rencontre(this.progression, carte.qui));
-    const aide = p.premiereFois && p.decisions < CARTES_AVEC_AIDE;
-    this.table.classList.toggle('premiers-pas', aide);
-    const cote = await poseCarte(this.ctx, this.zone, this.barre, p, carte, aide);
-    const suite = decide(p, cote, alea);
-    this.barre.montre(suite.partie);
-    await montreVerdict(this.ctx, this.zone, carte.qui, suite);
-    return suite.partie;
+  private async journee(p: Partie, alea: Alea): Promise<Partie> {
+    for (const { id } of p.equipe) this.retiens(rencontre(this.progression, id));
+    const journee = new Journee(this.ctx, this.barre, p, alea);
+    this.zone.replaceChildren(journee.racine);
+    return journee.joue();
   }
 
   private async change(p: Partie, alea: Alea): Promise<Partie> {
@@ -166,6 +177,7 @@ export class App {
     let recrue: IdPersonnage | undefined;
     if (choix.length > 0) recrue = await choisitRecrue(this.ctx, this.zone, choix);
     const suite = descend(p, recrue, alea);
+    if (this.jeton.vivant) garde(suite.partie);
     await this.portes.descend(suite.partie.etage, () => this.prepareEtage(suite.partie, p));
     return suite.partie;
   }
@@ -200,8 +212,9 @@ export class App {
   }
 
   private efface(): void {
+    oublie();
     this.retiens(VIERGE);
-    this.portes.devant.querySelector('.record')?.remove();
+    this.portes.devant.querySelector('.record, .reprendre')?.remove();
   }
 
   /** Hors de l'écran : silence, et la partie se met en pause. */

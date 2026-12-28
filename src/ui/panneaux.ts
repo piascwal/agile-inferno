@@ -3,19 +3,18 @@ import { COMMANDES } from '../jeu/commandes';
 import { FINS } from '../jeu/fins';
 import { PERSONNAGES } from '../jeu/personnages';
 import { disponibles, type Progression } from '../jeu/progression';
-import { RECRUES, recrue } from '../jeu/recrues';
+import { RECRUES } from '../jeu/recrues';
 import { ecoute } from './clavier';
 import type { Contexte, Preferences } from './contexte';
 import { el, tous, trouve } from './dom';
 import { ICONES } from './icones';
 import { dessinePortrait } from './portraits/portrait';
-import { pouvoirEnImages } from './recrutement';
 
 const INTERRUPTEURS: readonly (readonly [keyof Preferences, string])[] = [
   ['sons', 'Sons'],
   ['musique', 'Musique d’ascenseur'],
   ['vibrations', 'Vibrations'],
-  ['urgences', 'Urgences chronométrées'],
+  ['urgences', 'Pression du chronomètre'],
 ];
 
 /** Ouvre un panneau par-dessus le jeu, qui se met en pause. */
@@ -93,17 +92,6 @@ export function ouvreReglages(ctx: Contexte, calque: HTMLElement, actions: Actio
     ferme();
     (actions.abandonne ?? actions.efface)();
   });
-}
-
-export function ouvreRecrue(ctx: Contexte, calque: HTMLElement, id: IdPersonnage): void {
-  const r = recrue(id);
-  ouvre(
-    ctx,
-    calque,
-    PERSONNAGES[id].nom,
-    `<div class="profil"><span class="cadre vivant">${dessinePortrait(APPARENCES[id])}</span>
-      <small>${PERSONNAGES[id].titre}</small><q>${r.phrase}</q><em>${r.pouvoir}</em><span class="effets">${pouvoirEnImages(r)}</span></div>`,
-  );
 }
 
 export function ouvreCollection(ctx: Contexte, calque: HTMLElement, p: Progression): void {

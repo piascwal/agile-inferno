@@ -1,45 +1,14 @@
-import { melange, type Alea } from '../moteur/hasard';
+import type { Alea } from '../moteur/hasard';
 import type { IdPersonnage } from './apparences';
-import { FINALE, carteParId } from './cartes';
-import { finDeDefaite } from './fins';
-import { applique, effetsReels, jaugeVide, somme } from './jauges';
-import { composeEtage } from './pioche';
-import { RECRUES, recrue } from './recrues';
+import { composeJournee } from './agenda';
+import { ids, subis } from './consequences';
+import { FINALE, dossierParId } from './dossiers';
+import { humeur, premiereEquipe, presents } from './equipe';
+import type { DossierPose, Partie, Suite } from './etat';
+import { applique, effetsReels } from './jauges';
 import { REGLAGES } from './reglages';
-import type { Carte, Choix, Cote, Effets, IdFin, IdFonction, Jauge, Jauges } from './types';
-
-export type Phase = 'cartes' | 'livraison' | 'recrutement' | 'finale' | 'fini';
-
-export interface Partie {
-  readonly phase: Phase;
-  readonly etage: number;
-  readonly jauges: Jauges;
-  readonly pioche: readonly string[];
-  readonly rang: number;
-  readonly vues: readonly string[];
-  readonly suites: readonly { readonly id: string; readonly dans: number }[];
-  readonly equipe: readonly IdPersonnage[];
-  readonly fonctions: readonly IdFonction[];
-  readonly prime: number;
-  readonly decisions: number;
-  readonly livraisons: number;
-  readonly teste: boolean;
-  readonly premiereFois: boolean;
-  readonly disponibles: readonly IdPersonnage[];
-  readonly fin?: IdFin;
-  /** Ce qui a vidé la jauge fatale. */
-  readonly coupDeGrace?: { readonly jauge: Jauge; readonly cause: string };
-}
-
-/** Ce que l'interface doit raconter après une action. */
-export interface Suite {
-  readonly partie: Partie;
-  readonly effets: Effets;
-  readonly replique?: string;
-  readonly fonction?: IdFonction;
-  readonly parti?: IdPersonnage;
-  readonly fusible?: IdPersonnage;
-}
+import { habille, habilleChoix } from './textes';
+import type { Choix, Dossier, Effets, IdFin, Jauge } from './types';
 
 export interface Depart {
   readonly disponibles: readonly IdPersonnage[];
@@ -49,156 +18,163 @@ export interface Depart {
 
 export function commence(depart: Depart, alea: Alea): Partie {
   const bonus: Effets = depart.cicatrice ? { [depart.cicatrice]: REGLAGES.cicatrice } : {};
-  const premiereFois = depart.premiereFois ?? false;
-  return {
-    phase: 'cartes',
+  const vierge: Partie = {
+    phase: 'journee',
     etage: 1,
     jauges: applique(REGLAGES.depart, bonus),
-    pioche: composeEtage(1, [], [], premiereFois, alea),
+    equipe: premiereEquipe(depart.disponibles, alea),
+    partis: [],
+    agenda: [],
     rang: 0,
-    vues: [],
+    repondu: false,
+    prevus: [],
     suites: [],
-    equipe: [],
+    vengeances: [],
+    chlack: [],
+    vus: [],
+    gestes: REGLAGES.gestesParJour,
+    denonce: false,
+    attitude: 'laisse',
     fonctions: [],
     prime: 0,
     decisions: 0,
+    denonciations: 0,
+    ignores: 0,
     livraisons: 0,
-    teste: false,
-    premiereFois,
+    premiereFois: depart.premiereFois ?? false,
     disponibles: depart.disponibles,
   };
+  return ouvre(composeJournee(vierge, alea), 0);
 }
 
-export function carteCourante(p: Partie): Carte {
+/** Une réponse possible au dossier ouvert : une phrase, ou un visage. */
+export interface Reponse {
+  readonly choix: Choix;
+  readonly qui?: IdPersonnage;
+}
+
+function delai(p: Partie, rang: number): number | undefined {
+  const { dossier, dossierParEtage, premiersPas } = REGLAGES.temps;
+  if (p.premiereFois && p.etage === 1) return rang === 0 ? undefined : premiersPas;
+  return dossier + dossierParEtage * (p.etage - 1);
+}
+
+const jouable = (p: Partie, pose: DossierPose): boolean => {
+  if (pose.cible) return presents(p.equipe).some((c) => c.id === pose.cible);
+  const { designation } = dossierParId(pose.id, p.attitude);
+  return !designation || presents(p.equipe).length > 0;
+};
+
+/** Ouvre le prochain dossier encore d'actualité, ou finit la journée. */
+export function ouvre(p: Partie, depuis: number): Partie {
+  let rang = depuis;
+  for (;;) {
+    const pose = p.agenda[rang];
+    if (!pose || jouable(p, pose)) break;
+    rang++;
+  }
+  const { reste: _, duree: __, ...sans } = p;
+  const suites = p.suites.map((s) => ({ ...s, dans: s.dans - 1 }));
+  if (rang >= p.agenda.length) {
+    return { ...sans, suites, rang, repondu: false, phase: 'depart' };
+  }
+  const dues = suites.filter((s) => s.dans <= 0);
+  const duree = delai(p, rang);
+  return {
+    ...sans,
+    rang,
+    repondu: false,
+    suites: suites.filter((s) => s.dans > 0),
+    prevus: [
+      ...p.prevus,
+      ...dues.map((s) => ({ genre: 'message' as const, id: s.id, rang, dans: 3 })),
+    ],
+    ...(duree && { reste: duree, duree }),
+  };
+}
+
+export function dossierCourant(p: Partie): Dossier {
   if (p.phase === 'finale') return FINALE;
-  const id = p.pioche[p.rang];
-  if (id === undefined) throw new Error('Plus de carte à cet étage');
-  return carteParId(id);
+  const pose = p.agenda[p.rang];
+  if (!pose) throw new Error('Plus de dossier aujourd’hui');
+  const dossier = dossierParId(pose.id, p.attitude);
+  return {
+    ...dossier,
+    titre: habille(dossier.titre, pose.cible),
+    texte: habille(dossier.texte, pose.cible),
+    choix: dossier.choix.map((c) => habilleChoix(c, pose.cible)),
+  };
 }
 
-export function effetsAffiches(p: Partie, choix: Choix): Effets {
-  return effetsReels(choix.effets, p.etage, p.equipe);
+export function reponses(p: Partie): Reponse[] {
+  const dossier = dossierCourant(p);
+  const { designation } = dossier;
+  const phrases = dossier.choix.map((choix) => ({ choix }));
+  if (!designation) return phrases;
+  const visages = presents(p.equipe).map((c) => ({
+    qui: c.id,
+    choix: habilleChoix({ texte: `${designation.verbe} {cible}`, ...designation.bon }, c.id),
+  }));
+  return [...visages, ...phrases];
 }
 
-/** Applique des effets, puis sacrifie le stagiaire ou termine la partie si une jauge se vide. */
-function encaisse(p: Partie, effets: Effets, cause: string): Omit<Suite, 'effets'> {
-  const jauges = applique(p.jauges, effets);
-  const vide = jaugeVide(jauges);
-  if (!vide) return { partie: { ...p, jauges } };
-  const fusible = p.equipe.find((id) => recrue(id).fusible);
-  if (fusible) {
-    const sauvees = { ...jauges };
-    for (const j of ['equipe', 'code', 'direction'] as const) {
-      if (sauvees[j] <= 0) sauvees[j] = REGLAGES.sursis;
-    }
-    const equipe = p.equipe.filter((id) => id !== fusible);
-    return { partie: { ...p, jauges: sauvees, equipe }, fusible };
+/** Ce que les boutons annoncent : les effets une fois pesés par l'étage et l'équipe. */
+export const effetsAffiches = (p: Partie, choix: Choix): Effets =>
+  effetsReels(choix.effets, p.etage, ids(p));
+
+/** Calme, on tient. À bout ou rancunier, on craque. Entre les deux, pile ou face. */
+function tientLeCoup(p: Partie, qui: IdPersonnage, alea: Alea): boolean {
+  const c = p.equipe.find((e) => e.id === qui);
+  if (!c) return false;
+  const etat = humeur(c);
+  return etat === 'calme' || (etat === 'tendu' && alea() < 0.5);
+}
+
+export interface Resultat extends Suite {
+  readonly texte: string;
+  readonly reponse: Reponse;
+}
+
+function conclut(p: Partie, reponse: Reponse): Resultat {
+  const ensemble = reponse.choix.fin === 'escalier' && p.jauges.equipe >= REGLAGES.seuilMutinerie;
+  const fin: IdFin = ensemble ? 'mutinerie' : (reponse.choix.fin ?? 'trone');
+  const partie: Partie = { ...p, phase: 'fini', fin };
+  return { partie, effets: {}, evenements: [], texte: '', reponse };
+}
+
+export function repond(p: Partie, indice: number, alea: Alea): Resultat {
+  const reponse = reponses(p)[indice];
+  if (!reponse) throw new Error(`Réponse inconnue : ${indice}`);
+  if (p.phase === 'finale') return conclut(p, reponse);
+  const { designation } = dossierCourant(p);
+  const cible = reponse.qui ?? p.agenda[p.rang]?.cible;
+  let { choix } = reponse;
+  if (reponse.qui && designation?.mauvais && !tientLeCoup(p, reponse.qui, alea)) {
+    choix = habilleChoix({ texte: choix.texte, ...designation.mauvais }, reponse.qui);
   }
-  const fin = finDeDefaite(vide, p.etage);
-  return { partie: { ...p, jauges, phase: 'fini', fin, coupDeGrace: { jauge: vide, cause } } };
-}
-
-/** Avance les conséquences semées et glisse la première arrivée à terme sur la carte suivante. */
-function planifie(p: Partie, choix: Choix): Partie {
-  let suites = p.suites.map((s) => ({ ...s, dans: s.dans - 1 }));
-  const pioche = [...p.pioche];
-  const rang = p.rang + 1;
-  const due = suites.find((s) => s.dans <= 0);
-  if (due && rang < pioche.length) {
-    pioche[rang] = due.id;
-    suites = suites.filter((s) => s !== due);
-  }
-  if (choix.suite) suites.push(choix.suite);
-  return { ...p, suites, pioche, rang, phase: rang >= pioche.length ? 'livraison' : 'cartes' };
-}
-
-function conclut(p: Partie, choix: Choix): Suite {
-  const ensemble = choix.fin === 'escalier' && p.jauges.equipe >= REGLAGES.seuilMutinerie;
-  const fin: IdFin = ensemble ? 'mutinerie' : (choix.fin ?? 'trone');
-  return { partie: { ...p, phase: 'fini', fin }, effets: {}, replique: choix.replique };
-}
-
-export function decide(p: Partie, cote: Cote, alea: Alea): Suite {
-  const carte = carteCourante(p);
-  const choix = carte[cote];
-  if (p.phase === 'finale') return conclut(p, choix);
-
-  const perdu = choix.siPerdu && alea() < 0.5 ? choix.siPerdu : undefined;
-  const effets = effetsReels(perdu?.effets ?? choix.effets, p.etage, p.equipe);
-  const candidats = p.equipe.filter((id) => id === carte.recrue);
-  const parti = choix.depart ? candidats[0] : undefined;
-  const { fonction } = choix;
   const avant: Partie = {
     ...p,
-    vues: [...p.vues, carte.id],
+    repondu: true,
     decisions: p.decisions + 1,
     prime: p.prime + REGLAGES.prime.decision * p.etage,
-    equipe: p.equipe.filter((id) => id !== parti),
-    fonctions:
-      fonction && !p.fonctions.includes(fonction) ? [...p.fonctions, fonction] : p.fonctions,
   };
-  const { partie, fusible } = encaisse(avant, effets, choix.texte);
-  return {
-    partie: partie.phase === 'fini' ? partie : planifie(partie, choix),
-    effets,
-    replique: perdu?.replique ?? choix.replique,
-    ...(fonction && { fonction }),
-    ...(parti && { parti }),
-    ...(fusible && { fusible }),
-  };
+  return { ...subis(avant, choix, choix.texte, cible), texte: choix.resultat, reponse };
 }
 
-export function chancesDeLivraison(p: Partie): number {
-  const { base, poidsCode, minimum, maximum, test } = REGLAGES.livraison;
-  const recrues = p.equipe.reduce((t, id) => t + (recrue(id).livraison ?? 0), 0);
-  const brut = base + p.jauges.code * poidsCode + recrues + (p.teste ? test.bonus : 0);
-  return Math.round(Math.max(minimum, Math.min(maximum, brut)));
+const poids = (e: Effets): number => (e.equipe ?? 0) + (e.code ?? 0) + (e.direction ?? 0);
+
+/** La pire réponse : celle qui tombe quand tu ne dis rien. */
+export function pire(choix: readonly Choix[]): number {
+  let retenu = 0;
+  choix.forEach((c, i) => {
+    if (poids(c.effets) < poids(choix[retenu]?.effets ?? {})) retenu = i;
+  });
+  return retenu;
 }
 
-export function teste(p: Partie): Suite {
-  const effets = effetsReels(REGLAGES.livraison.test.cout, p.etage, p.equipe);
-  return { ...encaisse({ ...p, teste: true }, effets, 'Tester avant de livrer'), effets };
+/** Temps écoulé : quelqu'un décide à ta place, et mal. */
+export function laisseFiler(p: Partie, alea: Alea): Resultat {
+  return repond(p, pire(reponses(p).map((r) => r.choix)), alea);
 }
 
-export interface Livraison extends Suite {
-  readonly reussie: boolean;
-  /** Tirage de 0 à 100 : réussi s'il tombe sous les chances annoncées. */
-  readonly tirage: number;
-}
-
-export function livre(p: Partie, alea: Alea): Livraison {
-  const tirage = alea() * 100;
-  const reussie = tirage < chancesDeLivraison(p);
-  const { reussite, echec } = REGLAGES.livraison;
-  const effets = effetsReels(reussie ? reussite : echec, p.etage, p.equipe);
-  const avant: Partie = {
-    ...p,
-    teste: false,
-    livraisons: p.livraisons + (reussie ? 1 : 0),
-    prime: p.prime + (reussie ? REGLAGES.prime.livraison * p.etage : 0),
-    phase: p.etage >= REGLAGES.etages ? 'finale' : 'recrutement',
-  };
-  return { ...encaisse(avant, effets, 'Une mise en prod ratée'), effets, reussie, tirage };
-}
-
-export function candidats(p: Partie, alea: Alea): IdPersonnage[] {
-  const libres = RECRUES.map((r) => r.id).filter(
-    (id) => p.disponibles.includes(id) && !p.equipe.includes(id),
-  );
-  return melange(libres, alea).slice(0, REGLAGES.recruesProposees);
-}
-
-/** Descend d'un étage : week-end, puis pouvoirs de l'équipe. Ces effets ne tuent jamais. */
-export function descend(p: Partie, choisie: IdPersonnage | undefined, alea: Alea): Suite {
-  const etage = p.etage + 1;
-  const equipe = choisie ? [...p.equipe, choisie] : p.equipe;
-  const effets = somme(REGLAGES.repos, ...equipe.map((id) => recrue(id).parEtage ?? {}));
-  const appliquees = applique(p.jauges, effets);
-  const jauges: Jauges = {
-    equipe: Math.max(1, appliquees.equipe),
-    code: Math.max(1, appliquees.code),
-    direction: Math.max(1, appliquees.direction),
-  };
-  const pioche = composeEtage(etage, equipe, p.vues, p.premiereFois, alea);
-  return { partie: { ...p, phase: 'cartes', etage, equipe, jauges, pioche, rang: 0 }, effets };
-}
+export const avance = (p: Partie): Partie => ouvre(p, p.rang + 1);

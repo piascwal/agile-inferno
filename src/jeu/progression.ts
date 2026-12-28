@@ -1,7 +1,7 @@
 import { ecris, lis } from '../moteur/stockage';
 import type { IdPersonnage } from './apparences';
 import { FINS } from './fins';
-import type { Partie } from './partie';
+import type { Partie } from './etat';
 import { RECRUES, RECRUES_DE_DEPART } from './recrues';
 import type { IdFin, Jauge } from './types';
 

@@ -5,55 +5,64 @@ export const FINS: Readonly<Record<IdFin, Fin>> = {
     id: 'desertion',
     victoire: false,
     titre: 'Désertion',
-    texte: 'Ils élèvent tous des chèvres en Lozère. Tu n’étais pas invité.',
+    texte:
+      'Toute l’équipe a démissionné le même matin. Ils élèvent des chèvres en Lozère. Ils t’ont laissé un post-it et la plante.',
   },
   syndicat: {
     id: 'syndicat',
     victoire: false,
     titre: 'Pot de départ',
-    texte: 'Le tien. Personne n’est venu. Il restait des chips.',
+    texte:
+      'C’était le tien. Personne n’est venu. Solange a mangé les chips et repris les ballons, ils étaient loués.',
   },
   singularite: {
     id: 'singularite',
     victoire: false,
     titre: 'Singularité',
-    texte: 'Le code s’est vu dans un miroir. Il a effacé la prod.',
+    texte:
+      'Le code est devenu si mauvais qu’il a pris conscience de lui-même. Il s’est lu, et il a tout effacé.',
   },
   cobol: {
     id: 'cobol',
     victoire: false,
     titre: 'Retour au papier',
-    texte: 'On réserve les salles au feutre. Ça marche mieux.',
+    texte:
+      'Phoenix a été remplacé par une feuille scotchée sur la porte et un feutre. Tout marche mieux. On t’a demandé de rendre le feutre.',
   },
   powerpoint: {
     id: 'powerpoint',
     victoire: false,
     titre: 'Remplacé',
-    texte: 'Par un PowerPoint. Il a plus de leadership.',
+    texte:
+      'La direction t’a remplacé par un PowerPoint de douze slides. Il coûte moins cher et il a davantage de leadership.',
   },
   reorg: {
     id: 'reorg',
     victoire: false,
     titre: 'Réorg',
-    texte: 'Ton poste existe toujours. Toi, moins.',
+    texte:
+      'L’entreprise se réorganise. Ton poste est conservé. Toi, non. On t’offre un sac en toile.',
   },
   trone: {
     id: 'trone',
     victoire: true,
     titre: 'Promotion',
-    texte: 'Tu as signé. Tes cornes poussent. C’est normal.',
+    texte:
+      'Tu as signé. Le fauteuil est tiède. Tes cornes poussent un peu, Solange dit que c’est le stress.',
   },
   escalier: {
     id: 'escalier',
     victoire: true,
     titre: 'Sortie de secours',
-    texte: 'L’air frais. Le silence. 214 notifications.',
+    texte:
+      'Tu es dehors. Il y a de l’air, des arbres et un silence immense. Puis 214 notifications Chlack.',
   },
   mutinerie: {
     id: 'mutinerie',
     victoire: true,
     titre: 'Mutinerie',
-    texte: 'Toute l’équipe est partie avec toi. Et la machine à café.',
+    texte:
+      'L’équipe entière est descendue derrière toi par l’escalier. Vous avez emporté la machine à café. BigCorp n’a pas tenu la matinée.',
   },
 };
 

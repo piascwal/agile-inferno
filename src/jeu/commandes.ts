@@ -1,4 +1,4 @@
-export type Action = 'gauche' | 'droite' | 'suite' | 'pause';
+export type Action = 'choix' | 'precedent' | 'suivant' | 'suite' | 'pause';
 
 export interface Commande {
   readonly action: Action;
@@ -11,25 +11,32 @@ export interface Commande {
 /** Source unique : les entrées clavier et le menu Commandes lisent cette liste. */
 export const COMMANDES: readonly Commande[] = [
   {
-    action: 'gauche',
-    nom: 'Choix de gauche',
-    touches: ['ArrowLeft', 'q', 'a'],
-    touchesAffichees: '←',
-    geste: 'Glisser à gauche',
+    action: 'choix',
+    nom: 'Répondre',
+    touches: ['1', '2', '3', '4', '5', '6', '7'],
+    touchesAffichees: '1 à 7',
+    geste: 'Toucher la réponse',
   },
   {
-    action: 'droite',
-    nom: 'Choix de droite',
-    touches: ['ArrowRight', 'd'],
+    action: 'precedent',
+    nom: 'Onglet précédent',
+    touches: ['ArrowLeft'],
+    touchesAffichees: '←',
+    geste: 'Onglets du bas',
+  },
+  {
+    action: 'suivant',
+    nom: 'Onglet suivant',
+    touches: ['ArrowRight'],
     touchesAffichees: '→',
-    geste: 'Glisser à droite',
+    geste: 'Onglets du bas',
   },
   {
     action: 'suite',
-    nom: 'Passer',
+    nom: 'Continuer',
     touches: [' ', 'Enter', 'ArrowDown'],
     touchesAffichees: 'Espace',
-    geste: 'Toucher',
+    geste: 'Bouton rouge',
   },
   {
     action: 'pause',

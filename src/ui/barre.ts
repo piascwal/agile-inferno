@@ -1,15 +1,28 @@
 import type { IdPersonnage } from '../jeu/apparences';
-import { APPARENCES } from '../jeu/apparences';
 import { etage as infosEtage } from '../jeu/etages';
-import type { Partie } from '../jeu/partie';
+import type { Evenement, Partie } from '../jeu/etat';
 import { PERSONNAGES } from '../jeu/personnages';
 import { REGLAGES } from '../jeu/reglages';
-import { JAUGES, type Effets, type Jauges } from '../jeu/types';
+import { JAUGES, type Jauges } from '../jeu/types';
+import { PHRASES } from './bureau';
 import type { Contexte } from './contexte';
-import { el, rejoue, tous, trouve } from './dom';
-import { ampleur } from './effets';
-import { FLECHE_BAS, FLECHE_HAUT, ICONES, ICONES_JAUGE, NOMS_JAUGE } from './icones';
-import { dessinePortrait } from './portraits/portrait';
+import { el, rejoue, trouve } from './dom';
+import { ICONES, ICONES_JAUGE, NOMS_JAUGE } from './icones';
+import { vignette } from './equipe';
+import { Notifications } from './notifications';
+
+const OUVERTURE = 9 * 60;
+const FERMETURE = 17 * 60 + 58;
+
+/** L'heure du bureau : elle avance avec les dossiers et le temps qu'on y passe. */
+function heure(p: Partie): string {
+  if (p.phase === 'livraison') return '22:47';
+  if (p.phase !== 'journee') return '17:58';
+  const entame = p.repondu ? 1 : p.duree ? 1 - (p.reste ?? p.duree) / p.duree : 0;
+  const part = Math.min(1, (p.rang + entame) / p.agenda.length);
+  const minutes = Math.floor(OUVERTURE + (FERMETURE - OUVERTURE) * part);
+  return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`;
+}
 
 /** Le haut de l'écran : étage, avancée du sprint, jauges et équipe. */
 export class Barre {
@@ -18,6 +31,7 @@ export class Barre {
       <div class="cadran">
         <span class="led" data-role="etage"></span>
         <span class="lieu"><b data-role="cercle"></b><i class="avancee" data-role="avancee"></i></span>
+        <span class="led heure" data-role="heure"></span>
         <button class="rond" data-role="pause" aria-label="Pause">${ICONES.pause}</button>
       </div>
       <div class="jauges">
@@ -26,27 +40,31 @@ export class Barre {
             j,
           ) => `<div class="jauge" data-jauge="${j}" role="meter" aria-label="${NOMS_JAUGE[j]}" aria-valuemin="0" aria-valuemax="100">
             <div class="niveau"></div>
-            <span class="apercu"></span>
             <span class="intitule">${ICONES_JAUGE[j]}<b>${NOMS_JAUGE[j]}</b></span>
             <span class="valeur"></span>
           </div>`,
         ).join('')}
       </div>
-      <div class="equipe" data-role="equipe"></div>
+      <div class="bandeau"><div class="equipe" data-role="equipe"></div></div>
     </header>`);
+
+  readonly notifications: Notifications;
+  /** Toucher un visage du bandeau, si la journée le permet. */
+  ouvreEquipe: ((id: IdPersonnage) => void) | undefined;
 
   private precedentes: Jauges | undefined;
 
   constructor(
     private readonly ctx: Contexte,
     ouvrePause: () => void,
-    montreRecrue: (id: IdPersonnage) => void,
   ) {
+    this.notifications = new Notifications(ctx);
+    trouve(this.racine, '.bandeau').append(this.notifications.racine);
     trouve(this.racine, '[data-role=pause]').addEventListener('click', ouvrePause);
     trouve(this.racine, '[data-role=equipe]').addEventListener('click', (e) => {
       const bouton =
         e.target instanceof Element ? e.target.closest<HTMLElement>('[data-id]') : null;
-      if (bouton?.dataset.id) montreRecrue(bouton.dataset.id as IdPersonnage);
+      if (bouton?.dataset.id) this.ouvreEquipe?.(bouton.dataset.id as IdPersonnage);
     });
   }
 
@@ -55,24 +73,20 @@ export class Barre {
     trouve(this.racine, '[data-role=etage]').textContent = `-${p.etage}`;
     trouve(this.racine, '[data-role=cercle]').textContent = infos.cercle;
     trouve(this.racine, '[data-role=avancee]').innerHTML =
-      p.pioche
+      p.agenda
         .map((_, i) => `<i class="${i < p.rang ? 'faite' : i === p.rang ? 'ici' : ''}"></i>`)
-        .join('') + `<span class="${p.phase === 'cartes' ? '' : 'ici'}">${ICONES.prod}</span>`;
-    this.montreEquipe(p.equipe);
+        .join('') + `<span class="${p.phase === 'livraison' ? 'ici' : ''}">${ICONES.prod}</span>`;
+    trouve(this.racine, '[data-role=heure]').textContent = heure(p);
+    this.montreEquipe(p);
     this.montreJauges(p.jauges);
   }
 
-  private montreEquipe(equipe: readonly IdPersonnage[]): void {
+  private montreEquipe({ equipe }: Partie): void {
     const zone = trouve(this.racine, '[data-role=equipe]');
-    const cle = equipe.join();
+    const cle = JSON.stringify(equipe);
     if (zone.dataset.cle === cle) return;
     zone.dataset.cle = cle;
-    zone.innerHTML = equipe
-      .map(
-        (id) =>
-          `<button class="vignette" data-id="${id}" aria-label="${PERSONNAGES[id].nom}">${dessinePortrait(APPARENCES[id])}</button>`,
-      )
-      .join('');
+    zone.innerHTML = equipe.map(vignette).join('');
   }
 
   private montreJauges(jauges: Jauges): void {
@@ -101,18 +115,17 @@ export class Barre {
     }
   }
 
-  /** Pendant le glissement, montre ce que le choix ferait aux jauges. */
-  apercu(effets: Effets | undefined): void {
-    for (const tuile of tous(this.racine, '.jauge')) {
-      const v = effets?.[tuile.dataset.jauge as keyof Effets] ?? 0;
-      trouve(tuile, '.apercu').innerHTML = v
-        ? (v > 0 ? FLECHE_HAUT : FLECHE_BAS).repeat(ampleur(v))
-        : '';
-      tuile.classList.toggle('visee', v !== 0);
+  /** Ce qui arrive aux gens s'annonce toujours au même endroit. */
+  raconte(evenements: readonly Evenement[]): void {
+    for (const e of evenements) {
+      if (!('qui' in e)) continue;
+      const { nom } = PERSONNAGES[e.qui];
+      this.notifications.pousse({ qui: e.qui, titre: nom, texte: PHRASES[e.type], grave: true });
     }
   }
 
   oublie(): void {
     this.precedentes = undefined;
+    this.notifications.oublie();
   }
 }

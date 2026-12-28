@@ -5,8 +5,6 @@ export type Jauge = (typeof JAUGES)[number];
 export type Jauges = Readonly<Record<Jauge, number>>;
 export type Effets = Readonly<Partial<Record<Jauge, number>>>;
 
-export type Cote = 'gauche' | 'droite';
-
 export type IdFonction =
   | 'ia'
   | 'cookies'
@@ -21,32 +19,65 @@ export type IdFonction =
   | 'abonnement'
   | 'confettis';
 
+/** Ce que la direction retient de toi pendant le feuilleton du plan social. */
+export type Attitude = 'nie' | 'enquete' | 'laisse' | 'prepare';
+
+/**
+ * Les textes peuvent contenir {cible} (un collègue visé), {de cible}, {que cible}, et des accords
+ * [masculin|féminin] qui suivent son genre.
+ */
 export interface Choix {
   readonly texte: string;
   readonly effets: Effets;
-  /** Ce qui claque à l'écran une fois la décision prise. */
-  readonly replique: string;
-  /** Pari : les effets sont cachés, et remplacés par ceux-ci si le sort est contraire. */
-  readonly siPerdu?: { readonly effets: Effets; readonly replique: string };
+  /** Ce qui se passe ensuite : une phrase dans un dossier, une réponse dans Chlack. */
+  readonly resultat: string;
+  /** Tension ajoutée (ou retirée) au collègue visé. */
+  readonly nerfs?: number;
+  /** Tension ajoutée (ou retirée) à toute l'équipe. */
+  readonly tous?: number;
+  /** Le collègue visé s'en souviendra. */
+  readonly rancune?: boolean;
+  /** Le collègue visé quitte l'entreprise. */
+  readonly depart?: boolean;
   /** Ajoute une fonction absurde à l'appli Phoenix. */
   readonly fonction?: IdFonction;
-  /** Une recrue au hasard quitte l'équipe. */
-  readonly depart?: boolean;
-  /** Une carte reviendra te hanter dans `dans` décisions. */
+  /** Un message arrivera dans `dans` décisions. */
   readonly suite?: { readonly id: string; readonly dans: number };
+  readonly attitude?: Attitude;
   /** Conclut la partie sur cette fin. */
   readonly fin?: 'trone' | 'escalier';
 }
 
-export interface Carte {
+/** Un choix de personne : chaque collègue devient une réponse. */
+export interface Designation {
+  /** Verbe du bouton : « Envoyer » donne « Envoyer Karim ». */
+  readonly verbe: string;
+  /** Si la personne tient le coup. */
+  readonly bon: Omit<Choix, 'texte'>;
+  /** Si elle est à bout ou rancunière. Absent : l'issue est toujours la même. */
+  readonly mauvais?: Omit<Choix, 'texte'>;
+}
+
+export interface Dossier {
   readonly id: string;
   readonly qui: IdPersonnage;
+  readonly titre: string;
   readonly texte: string;
-  readonly gauche: Choix;
-  readonly droite: Choix;
-  /** Compte à rebours : sans réponse, c'est la gauche qui part. */
-  readonly urgente?: boolean;
-  /** N'apparaît que si ce personnage est dans l'équipe. */
+  readonly choix: readonly Choix[];
+  /** Le texte vise un collègue tiré au sort. */
+  readonly cible?: boolean;
+  readonly designation?: Designation;
+  /** Coup de fil : il s'impose et le temps est compté. */
+  readonly appel?: boolean;
+}
+
+export interface Message {
+  readonly id: string;
+  /** « collegue » : un membre de l'équipe tiré au sort. */
+  readonly de: IdPersonnage | 'collegue';
+  readonly texte: string;
+  readonly choix: readonly [Choix, Choix];
+  /** N'arrive que si ce personnage est dans l'équipe. */
   readonly recrue?: IdPersonnage;
 }
 

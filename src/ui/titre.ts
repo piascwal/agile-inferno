@@ -16,7 +16,8 @@ export function montreTitre(
   portes: Portes,
   progression: Progression,
   raccourcis: Raccourcis,
-): Promise<void> {
+  etageGarde: number | undefined,
+): Promise<'nouvelle' | 'reprise'> {
   const record = progression.meilleurEtage
     ? `<p class="record">Record <b>−${progression.meilleurEtage}</b></p>`
     : '';
@@ -25,7 +26,7 @@ export function montreTitre(
       <div class="appel">
         <button class="bouton-appel" data-role="jouer" aria-label="Descendre">${ICONES.descendre}</button>
         <b class="libelle-appel">Descendre</b>
-        ${record}
+        ${etageGarde ? `<button class="reprendre" data-role="reprendre">Reprendre au <b>−${etageGarde}</b></button>` : record}
       </div>
       <nav class="coins">
         <button class="rond" data-role="collection" aria-label="Trombinoscope">${ICONES.collection}</button>
@@ -39,17 +40,18 @@ export function montreTitre(
   trouve(vue, '[data-role=collection]').addEventListener('click', raccourcis.collection);
   trouve(vue, '[data-role=reglages]').addEventListener('click', raccourcis.reglages);
   return new Promise((resolve) => {
-    const joue = (): void => {
+    const joue = (depart: 'nouvelle' | 'reprise') => (): void => {
       detache();
       ctx.audio.reveille();
       ctx.vibre(20);
-      resolve();
+      resolve(depart);
     };
     const detache = ecoute((action) => {
       if (action !== 'suite') return false;
-      joue();
+      joue(etageGarde ? 'reprise' : 'nouvelle')();
       return true;
     });
-    trouve(vue, '[data-role=jouer]').addEventListener('click', joue, { once: true });
+    trouve(vue, '[data-role=jouer]').addEventListener('click', joue('nouvelle'), { once: true });
+    if (etageGarde) trouve(vue, '[data-role=reprendre]').addEventListener('click', joue('reprise'));
   });
 }

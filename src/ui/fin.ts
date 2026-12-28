@@ -1,6 +1,6 @@
 import { APPARENCES } from '../jeu/apparences';
 import { FINS } from '../jeu/fins';
-import type { Partie } from '../jeu/partie';
+import type { Partie } from '../jeu/etat';
 import { PERSONNAGES } from '../jeu/personnages';
 import type { Bilan } from '../jeu/progression';
 import { REGLAGES } from '../jeu/reglages';
@@ -62,7 +62,8 @@ export function montreFin(
         ${cause(partie)}
         <dl class="chiffres">
           <div><dt>Étage</dt><dd>−${partie.etage}</dd></div>
-          <div><dt>Décisions</dt><dd>${partie.decisions}</dd></div>
+          <div><dt>Partis</dt><dd>${partie.partis.length}</dd></div>
+          <div><dt>Dénoncés</dt><dd>${partie.denonciations}</dd></div>
           <div class="${bilan.record ? 'record' : ''}"><dt>${bilan.record ? 'Record !' : 'Prime brute'}</dt><dd>${euros(partie.prime)}</dd></div>
         </dl>
         ${gains(partie, bilan)}

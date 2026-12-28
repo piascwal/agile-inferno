@@ -137,31 +137,6 @@
   font-size: 32px;
   font-variant-numeric: tabular-nums;
 }
-.jauge.visee {
-  scale: 1.05;
-  z-index: 2;
-}
-.apercu {
-  position: absolute;
-  z-index: 3;
-  left: 50%;
-  bottom: -9px;
-  translate: -50% 0;
-  display: flex;
-  gap: 2px;
-  padding: 5px 9px;
-  border-radius: 12px;
-  background: var(--os);
-}
-.apercu:empty {
-  display: none;
-}
-.apercu .haut {
-  fill: #12a34a;
-}
-.apercu .bas {
-  fill: #e02a1c;
-}
 .jauge.danger {
   animation: alarme 0.9s ease-in-out infinite;
 }
@@ -234,38 +209,27 @@
     opacity: 0;
   }
 }
-.equipe {
-  display: flex;
-  gap: 6px;
+.cadran .heure {
+  min-width: 86px;
+  font-size: 27px;
 }
-.equipe:empty {
-  display: none;
-}
-.vignette {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  overflow: hidden;
-  animation: tombe 0.4s var(--ressort);
-}
-.vignette:active {
-  transform: scale(0.9);
-}
-
-/* Une seule règle, dite une seule fois. */
-.premiers-pas .jauges::after {
-  content: 'Une jauge à zéro, et c’est la porte.';
-  grid-column: 1 / -1;
-  justify-self: center;
-  padding: 6px 16px;
-  border-radius: 16px;
-  background: #12060ce0;
-  font-size: 15px;
-  font-weight: 700;
+@media (max-height: 700px) and (orientation: portrait) {
+  .cadran .led,
+  .cadran .rond {
+    height: 40px;
+    font-size: 30px;
+  }
+  .cadran .rond {
+    width: 48px;
+    font-size: 17px;
+  }
+  .cadran .heure {
+    font-size: 24px;
+  }
 }
 @media (max-height: 700px) {
   .jauge {
-    height: 48px;
+    height: 44px;
   }
   .intitule {
     gap: 2px;
@@ -276,11 +240,6 @@
   }
   .valeur {
     font-size: 28px;
-  }
-  .vignette {
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
   }
 }
 @media (min-width: 700px) and (min-height: 1000px) {

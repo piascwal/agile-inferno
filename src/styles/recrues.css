@@ -89,6 +89,15 @@
   .fiche small {
     display: none;
   }
+  .fiche b {
+    font-size: 21px;
+  }
+  .fiche q {
+    font-size: 13.5px;
+  }
+  .fiche em {
+    font-size: 13px;
+  }
 }
 @media (max-height: 520px) and (orientation: landscape) {
   .recrutement {

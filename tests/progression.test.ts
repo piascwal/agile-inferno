@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { actionPour } from '../src/jeu/commandes';
-import { commence, type Partie } from '../src/jeu/partie';
+import type { Partie } from '../src/jeu/etat';
+import { commence } from '../src/jeu/partie';
 import { VIERGE, cloture, disponibles } from '../src/jeu/progression';
 import { RECRUES, RECRUES_DE_DEPART } from '../src/jeu/recrues';
 import { creeAlea } from '../src/moteur/hasard';
@@ -49,8 +50,8 @@ describe('version', () => {
 
 describe('commandes', () => {
   it('relie les touches aux actions, sans tenir compte de la casse', () => {
-    expect(actionPour('ArrowLeft')).toBe('gauche');
-    expect(actionPour('D')).toBe('droite');
+    expect(actionPour('2')).toBe('choix');
+    expect(actionPour('P')).toBe('pause');
     expect(actionPour('z')).toBeUndefined();
   });
 });

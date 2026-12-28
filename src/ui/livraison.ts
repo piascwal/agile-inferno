@@ -1,36 +1,31 @@
-import {
-  chancesDeLivraison,
-  effetsAffiches,
-  livre,
-  teste,
-  type Livraison,
-  type Partie,
-} from '../jeu/partie';
+import { chancesDeLivraison, livre, nuitBlanche } from '../jeu/soir';
+import type { Partie } from '../jeu/etat';
 import { REGLAGES } from '../jeu/reglages';
 import type { Alea } from '../moteur/hasard';
 import type { Barre } from './barre';
-import { lisOuPasse } from './carte';
+import { lisOuPasse } from './lecture';
 import { ecoute } from './clavier';
 import type { Contexte } from './contexte';
 import { attends, el, mouvementReduit, rejoue, trouve } from './dom';
-import { pastilles } from './effets';
+import { pastilleCalme } from './effets';
+import { codeLaNuit } from './nuit';
 import { dessinePhoenix } from './produit';
 
 const INCIDENTS = [
-  'La salle B a été réservée. Par la salle B.',
-  'Tout le monde a réservé le parking.',
-  'L’appli a envoyé 4 000 SMS. À une seule personne.',
-  'Le bouton marche. C’est tout le reste.',
-  'Un bébé a réservé jusqu’en 2041.',
-  'L’écran est blanc. Très blanc.',
+  'La salle B a été réservée. Par la salle B. Elle refuse de se libérer.',
+  'Tout le monde a réservé le parking. En même temps. Pour y dormir.',
+  'L’appli a envoyé 4 000 SMS de confirmation. À une seule personne. À 3 h du matin.',
+  'Le bouton marche très bien. C’est absolument tout le reste qui est tombé.',
+  'Un bébé a réservé toutes les salles jusqu’en 2041. Il est très bien noté.',
+  'L’écran est blanc. Le client demande si c’est le nouveau design.',
 ];
 const SUCCES = [
-  'Ça marche. Personne ne sait pourquoi.',
-  'Zéro bug. Donc zéro utilisateur.',
-  'Le client est content. Méfie-toi.',
-  'En ligne. N’y touchez plus.',
-  'Régis s’attribue le mérite.',
-  'Tout est vert. Même le rouge.',
+  'Ça marche. Personne ne sait pourquoi. Personne ne posera la question.',
+  'Zéro bug signalé. Il faut dire qu’il y a zéro utilisateur.',
+  'Le client est content. Cela n’était jamais arrivé. Méfie-toi.',
+  'C’est en ligne. Que plus personne ne respire près du serveur.',
+  'Tout fonctionne. Régis a déjà posté sur LinkedIn que c’était lui.',
+  'Tous les voyants sont verts. Même le rouge, on l’a repeint.',
 ];
 
 const DUREE_AIGUILLE = 2100;
@@ -72,11 +67,9 @@ export async function metEnProd(
   barre: Barre,
   depart: Partie,
   alea: Alea,
-): Promise<Livraison | { partie: Partie; perduAuTest: true }> {
+): Promise<Partie> {
   let p = depart;
-  const cout = pastilles(
-    effetsAffiches(p, { texte: '', replique: '', effets: REGLAGES.livraison.test.cout }),
-  );
+  const { bonus, nerfs } = REGLAGES.livraison.nuit;
   const vue = el(`<section class="tour livraison">
       <div class="prod">
         <h2>Mise en prod</h2>
@@ -85,7 +78,7 @@ export async function metEnProd(
         <div class="piste"><i class="sure"></i><i class="aiguille"></i></div>
       </div>
       <div class="choix-duo">
-        <button class="choix" data-role="tester"><b>Tester d’abord</b><span class="effets"><span class="pastille monte">+${REGLAGES.livraison.test.bonus} %</span>${cout}</span></button>
+        <button class="choix" data-role="nuit"><b>Nuit blanche</b><span class="effets"><span class="pastille monte">+${bonus} %</span>${pastilleCalme(nerfs)}</span></button>
         <button class="choix lancer" data-role="livrer"><b>Livrer</b></button>
       </div>
     </section>`);
@@ -98,20 +91,22 @@ export async function metEnProd(
   affiche();
   zone.replaceChildren(vue);
   ctx.son('recrue');
-  const tester = trouve(vue, '[data-role=tester]') as HTMLButtonElement;
+  const nuit = trouve(vue, '[data-role=nuit]') as HTMLButtonElement;
 
-  while (true) {
-    const veutTester = await attendsChoix(vue, () => p.teste);
-    if (!veutTester) break;
-    p = teste(p).partie;
+  if (await veilleOuLivre(vue)) {
+    nuit.disabled = true;
+    const part = await codeLaNuit(ctx, trouve(vue, '.prod'));
+    const { partie, evenements } = nuitBlanche(p, part);
+    p = partie;
+    barre.raconte(evenements);
     barre.montre(p);
-    tester.disabled = true;
     affiche();
     rejoue(chances, 'bondit');
     if (p.phase === 'fini') {
       await attends(900);
-      return { partie: p, perduAuTest: true };
+      return p;
     }
+    await veilleOuLivre(vue, true);
   }
 
   vue.classList.add('lancee');
@@ -127,29 +122,31 @@ export async function metEnProd(
     el(`<div class="tampon-prod"><b>${reussie ? 'En ligne' : 'Incident'}</b><p>${texte}</p></div>`),
   );
   barre.montre(resultat.partie);
+  barre.raconte(resultat.evenements);
   await attends(400);
-  await lisOuPasse(zone, 2600);
-  return resultat;
+  await lisOuPasse(zone, 5000);
+  return resultat.partie;
 }
 
-/** Vrai si le joueur veut tester, faux s'il livre. */
-function attendsChoix(vue: HTMLElement, dejaTeste: () => boolean): Promise<boolean> {
+/** Vrai si le joueur veut veiller, faux s'il livre. */
+function veilleOuLivre(vue: HTMLElement, dejaVeille = false): Promise<boolean> {
   return new Promise((resolve) => {
-    const tester = trouve(vue, '[data-role=tester]');
+    const nuit = trouve(vue, '[data-role=nuit]');
     const livrer = trouve(vue, '[data-role=livrer]');
-    const repond = (valeur: boolean): void => {
-      if (valeur && dejaTeste()) return;
+    const repond = (veille: boolean): void => {
+      if (veille && dejaVeille) return;
       detache();
-      tester.onclick = null;
+      nuit.onclick = null;
       livrer.onclick = null;
-      resolve(valeur);
+      resolve(veille);
     };
-    const detache = ecoute((action) => {
-      if (action !== 'gauche' && action !== 'droite') return false;
-      repond(action === 'gauche');
+    const detache = ecoute((action, rang) => {
+      if (action === 'suite') repond(false);
+      else if (action === 'choix' && rang < 2) repond(rang === 0);
+      else return false;
       return true;
     });
-    tester.onclick = () => repond(true);
+    nuit.onclick = () => repond(true);
     livrer.onclick = () => repond(false);
   });
 }

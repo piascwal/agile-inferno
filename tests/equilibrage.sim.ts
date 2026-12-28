@@ -3,7 +3,7 @@ import { FINS } from '../src/jeu/fins';
 import { RECRUES } from '../src/jeu/recrues';
 import { EXPERT, HASARDEUX, NORMAL, joue } from './joueurs';
 
-const PARTIES = 3000;
+const PARTIES = 1200;
 
 test('équilibrage', () => {
   const toutes = RECRUES.map((r) => r.id);
@@ -24,6 +24,9 @@ test('équilibrage', () => {
       `étage médian ${etages[PARTIES / 2]}`,
       `quartiles ${etages[PARTIES / 4]}-${etages[(PARTIES * 3) / 4]}`,
       causes,
+      `ignorés ${(parties.reduce((t, p) => t + p.ignores, 0) / PARTIES).toFixed(1)}`,
+      `partis ${(parties.reduce((t, p) => t + p.partis.length, 0) / PARTIES).toFixed(1)}`,
+      `dénoncés ${(parties.reduce((t, p) => t + p.denonciations, 0) / PARTIES).toFixed(1)}`,
     );
   }
-});
+}, 60_000);

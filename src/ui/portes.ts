@@ -1,6 +1,6 @@
 import { APPARENCES } from '../jeu/apparences';
 import { etage as infosEtage } from '../jeu/etages';
-import { lisOuPasse } from './carte';
+import { lisOuPasse } from './lecture';
 import type { Contexte } from './contexte';
 import { attends, el, mouvementReduit, trouve } from './dom';
 import { dessinePortrait } from './portraits/portrait';

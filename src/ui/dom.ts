@@ -1,8 +1,19 @@
 const INSECABLE = '\u00a0';
 
 /** Typographie française : jamais de « ? » ou de guillemet seul en début de ligne. */
+function insecables(texte: string): string {
+  return texte
+    .replace(/ ([?!:;»%€])/g, `${INSECABLE}$1`)
+    .replace(/« /g, `«${INSECABLE}`)
+    .replace(/(\d) (h\b|\d{3}\b)/g, `$1${INSECABLE}$2`);
+}
+
+/** Ne touche qu'au texte : les balises, et surtout les tracés SVG, restent intacts. */
 function espaces(html: string): string {
-  return html.replace(/ ([?!:;»%€])/g, `${INSECABLE}$1`).replace(/« /g, `«${INSECABLE}`);
+  return html.replace(
+    /(^|>)([^<]+)/g,
+    (_, avant: string, texte: string) => avant + insecables(texte),
+  );
 }
 
 /** Construit un élément à partir d'un gabarit HTML. */
