@@ -1,0 +1,167 @@
+.fin {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: calc(66px + env(safe-area-inset-top)) var(--bord)
+    calc(18px + env(safe-area-inset-bottom));
+  animation: monte 0.3s var(--sortie);
+}
+.fin-corps {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 2.2vh, 20px);
+  text-align: center;
+}
+.fin h2 {
+  font-size: clamp(56px, 19vw, 118px);
+  color: var(--feu);
+  animation: claque 0.45s 0.1s backwards var(--ressort);
+}
+.fin.victoire h2 {
+  color: var(--equipe);
+  font-size: clamp(48px, 15vw, 92px);
+}
+.fin .phoenix {
+  max-height: 300px;
+  min-height: 130px;
+  animation: distribue 0.5s var(--sortie);
+}
+.epitaphe {
+  max-width: 18em;
+  font-size: clamp(21px, 6vw, 29px);
+  font-weight: 700;
+  line-height: 1.17;
+  text-wrap: balance;
+}
+.cause {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 18px 11px 14px;
+  border-radius: 16px;
+  background: #12060cd9;
+  text-align: left;
+  font-size: 15px;
+  line-height: 1.3;
+}
+.cause .icone {
+  font-size: 30px;
+  color: var(--teinte);
+}
+.cause b {
+  display: block;
+  font-size: 17px;
+  color: var(--teinte);
+}
+.chiffres {
+  display: flex;
+  gap: 26px;
+}
+.chiffres dt {
+  font-size: 13px;
+  opacity: 0.75;
+}
+.chiffres dd {
+  margin: 0;
+  font-stretch: 66%;
+  font-weight: 900;
+  font-size: 34px;
+  white-space: nowrap;
+}
+.chiffres .record {
+  color: var(--equipe);
+}
+.chiffres .record dt {
+  opacity: 1;
+  font-weight: 800;
+}
+.gains {
+  display: flex;
+  gap: 10px;
+  align-self: stretch;
+}
+.gain {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 72px;
+  padding-right: 10px;
+  border-radius: 16px;
+  overflow: hidden;
+  text-align: left;
+  background: var(--os);
+  color: var(--encre);
+  animation: monte 0.45s 0.6s backwards var(--ressort);
+}
+.gain + .gain {
+  animation-delay: 0.75s;
+}
+.gain .cadre {
+  flex: 0 0 66px;
+  height: 100%;
+}
+.gain small {
+  display: block;
+  font-size: 13px;
+}
+.gain b {
+  font-stretch: 72%;
+  font-weight: 900;
+  font-size: 21px;
+  line-height: 1;
+}
+.gain.cicatrice {
+  background: var(--teinte);
+  padding-left: 14px;
+}
+.gain.cicatrice .icone {
+  font-size: 30px;
+}
+.fin-actions {
+  flex: none;
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.fin-actions .choix {
+  min-height: 72px;
+}
+.fin-actions .rond {
+  width: 56px;
+  height: 56px;
+  background: #12060cd9;
+}
+.fin-actions .copie {
+  background: #0f9a48;
+}
+@media (max-height: 520px) {
+  .fin h2 {
+    font-size: 54px;
+  }
+  .fin .phoenix {
+    display: none;
+  }
+  .fin-corps {
+    gap: 7px;
+  }
+  .fin .gains {
+    display: none;
+  }
+  .epitaphe {
+    max-width: none;
+    font-size: 19px;
+  }
+}

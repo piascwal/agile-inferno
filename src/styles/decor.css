@@ -1,0 +1,315 @@
+.decor,
+.decor svg,
+.braises {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.braises {
+  pointer-events: none;
+}
+.decor .neon.casse {
+  animation: gresille 5s steps(1) infinite;
+}
+.decor .lave {
+  animation: houle 7s ease-in-out infinite;
+}
+@keyframes gresille {
+  0%,
+  42%,
+  46%,
+  50%,
+  100% {
+    opacity: 1;
+  }
+  40%,
+  44%,
+  48% {
+    opacity: 0.2;
+  }
+}
+@keyframes houle {
+  50% {
+    transform: translate(-18px, 10px);
+  }
+}
+
+.portes {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+}
+.portes[data-etat='ouvertes'] {
+  pointer-events: none;
+}
+.battant {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.2%;
+  background:
+    linear-gradient(90deg, transparent 0 11%, #0004 11% 11.6%, #fff1 11.6% 12%, transparent 12%) 0
+      0 / 100% 100%,
+    repeating-linear-gradient(90deg, #ffffff05 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #4a2c3a, #2c1623 45%, #451520 88%, #7a1f16);
+  transition: transform 0.62s cubic-bezier(0.7, 0, 0.2, 1);
+}
+.battant.gauche {
+  left: 0;
+  box-shadow: inset -10px 0 18px -8px #000a;
+  border-right: 2px solid #12060c;
+}
+.battant.droite {
+  right: 0;
+  scale: -1 1;
+  box-shadow: inset -10px 0 18px -8px #000a;
+  border-right: 2px solid #12060c;
+}
+.portes[data-etat='ouvertes'] .battant.gauche {
+  transform: translateX(-102%);
+}
+.portes[data-etat='ouvertes'] .battant.droite {
+  transform: translateX(-102%);
+}
+.portes[data-etat='entrouvertes'] .battant {
+  transform: translateX(calc(max(-15vw, -120px)));
+}
+.linteau {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(58px + env(safe-area-inset-top));
+  padding-top: env(safe-area-inset-top);
+  display: grid;
+  place-items: center;
+  background: #12060c;
+  box-shadow: 0 4px 20px #000a;
+  transition: transform 0.4s;
+}
+.portes[data-etat='ouvertes'] .linteau {
+  transform: translateY(-110%);
+}
+.linteau .led {
+  font-size: 44px;
+  line-height: 1;
+}
+.en-route .linteau .led {
+  animation: defile 0.14s steps(2) infinite;
+}
+.en-route .battant {
+  animation: tremble 0.1s linear infinite;
+}
+@keyframes defile {
+  50% {
+    opacity: 0.25;
+  }
+}
+@keyframes tremble {
+  50% {
+    translate: 0 1.5px;
+  }
+}
+.fente {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 46%, #ff5a1c, #7a0f0c 45%, #1c0408 80%);
+  transition: opacity 0.2s 0.4s;
+}
+.portes[data-etat='ouvertes'] .fente {
+  opacity: 0;
+  transition-delay: 0s;
+}
+.portes[data-etat='ouvertes'] .guetteur {
+  visibility: hidden;
+}
+.guetteur {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: min(118vw, 780px);
+  aspect-ratio: 320 / 340;
+  translate: -50% -46%;
+  animation: guette 7s ease-in-out infinite;
+}
+@keyframes guette {
+  0%,
+  30%,
+  100% {
+    --regard: 0;
+    transform: none;
+  }
+  45%,
+  60% {
+    transform: translateX(-9px) rotate(-1deg);
+  }
+  75%,
+  90% {
+    transform: translateX(9px) rotate(1deg);
+  }
+}
+.devant {
+  position: absolute;
+  inset: calc(58px + env(safe-area-inset-top)) 0 0;
+}
+.annonce-etage {
+  position: absolute;
+  inset: 0 0 12%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  text-align: center;
+  padding: 20px;
+}
+.annonce-etage h2 {
+  font-size: min(23vw, 190px);
+  animation: tombe 0.5s var(--ressort);
+}
+.annonce-etage p {
+  font-size: clamp(19px, 5.4vw, 30px);
+  font-weight: 600;
+  color: var(--braise);
+  animation: monte 0.4s 0.18s backwards var(--sortie);
+}
+@keyframes tombe {
+  from {
+    transform: translateY(-60px) scale(1.25);
+    opacity: 0;
+  }
+}
+@keyframes monte {
+  from {
+    transform: translateY(18px);
+    opacity: 0;
+  }
+}
+
+.titre {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3vh 0 calc(12px + env(safe-area-inset-bottom));
+}
+.titre h1 {
+  font-size: min(31vw, 25vh, 250px);
+  text-align: center;
+  line-height: 0.79;
+  letter-spacing: -0.025em;
+  text-shadow: 0 6px 0 #12060c;
+}
+.titre h1 span {
+  display: block;
+}
+.titre h1 span:last-child {
+  color: var(--feu);
+}
+.appel {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  margin-top: auto;
+}
+.bouton-appel {
+  width: 116px;
+  height: 116px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 52px;
+  color: #fff;
+  background: radial-gradient(circle at 38% 30%, #ff8a4a, var(--feu) 60%);
+  box-shadow:
+    0 0 0 7px #1c0a12,
+    0 0 0 11px #d8b49c,
+    0 14px 0 8px #12060c,
+    0 0 70px #ff4a1caa;
+  animation: appelle 1.8s ease-in-out infinite;
+}
+.bouton-appel .icone {
+  animation: plonge 1.8s ease-in-out infinite;
+}
+.bouton-appel:active {
+  translate: 0 7px;
+}
+@keyframes appelle {
+  50% {
+    filter: brightness(1.15);
+  }
+}
+@keyframes plonge {
+  50% {
+    transform: translateY(6px);
+  }
+}
+.libelle-appel {
+  margin-top: 14px;
+  font-stretch: 72%;
+  font-weight: 900;
+  font-size: 26px;
+  text-transform: uppercase;
+  text-shadow: 0 2px 8px #000a;
+}
+.record {
+  font-size: 16px;
+  text-shadow: 0 1px 6px #000;
+}
+.reprendre {
+  min-height: 56px;
+  padding: 0 26px;
+  border-radius: 28px;
+  background: var(--os);
+  color: var(--encre);
+  font-weight: 700;
+  font-size: 19px;
+  box-shadow: 0 5px 0 #b99f8d;
+}
+.record b {
+  color: var(--braise);
+}
+.coins {
+  align-self: stretch;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 var(--bord);
+  margin-top: 14px;
+}
+.coins .rond {
+  background: #12060ccc;
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .titre {
+    display: grid;
+    grid-template: 1fr auto / 1fr 1fr;
+    align-items: center;
+    padding-top: 0;
+  }
+  .titre h1 {
+    justify-self: start;
+    padding-left: calc(var(--bord) + 12px);
+    font-size: min(11.5vw, 34vh);
+    text-align: left;
+  }
+  .appel {
+    justify-self: end;
+    margin: 0;
+    padding-right: 9vw;
+    gap: 8px;
+  }
+  .bouton-appel {
+    width: 92px;
+    height: 92px;
+  }
+  .coins {
+    grid-column: 1 / -1;
+  }
+  .guetteur {
+    width: 420px;
+  }
+}

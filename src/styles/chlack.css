@@ -1,0 +1,416 @@
+.chlack,
+.collegues {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 12px 0;
+  border-radius: 24px;
+  background: #1c0a16ee;
+  overflow: hidden;
+}
+.chlack h2,
+.collegues h2 {
+  flex: none;
+  padding: 0 6px;
+  font-size: 30px;
+}
+.chlack h2 {
+  text-transform: none;
+}
+.fils {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0 0 14px;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.vide .fils::before {
+  content: 'Aucun message. Ça ne va pas durer.';
+  margin: auto;
+  font-size: 17px;
+  font-weight: 600;
+  opacity: 0.7;
+}
+.fil {
+  flex: none;
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 20px;
+  background: #3a1c2d;
+  animation: arrive 0.36s var(--ressort);
+}
+.fil header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 10px;
+}
+.fil header b {
+  align-self: end;
+  font-weight: 800;
+  font-size: 16px;
+}
+.fil header small {
+  grid-column: 2;
+  align-self: start;
+  font-size: 13px;
+  opacity: 0.75;
+}
+.compte {
+  grid-row: span 2;
+  padding: 4px;
+  border-radius: 50%;
+  background: conic-gradient(var(--braise) calc(var(--reste, 1) * 100%), #12060c 0);
+}
+.compte .avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 2px solid #12060c;
+}
+.presse:not(.clos) {
+  animation: presse 0.7s ease-in-out infinite;
+}
+.presse:not(.clos) .compte {
+  background: conic-gradient(#ff3a22 calc(var(--reste, 1) * 100%), #12060c 0);
+}
+@keyframes presse {
+  50% {
+    background: #7a1c1c;
+  }
+}
+.bulle {
+  justify-self: start;
+  max-width: 94%;
+  padding: 10px 14px 11px;
+  border-radius: 6px 18px 18px;
+  background: var(--os);
+  color: var(--encre);
+  font-size: 15.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  text-wrap: pretty;
+}
+.bulle.moi {
+  justify-self: end;
+  border-radius: 18px 18px 6px;
+  background: var(--feu);
+  color: #fff;
+  font-weight: 700;
+}
+.suite {
+  display: grid;
+  gap: 8px;
+}
+.replique {
+  min-height: 56px;
+  padding: 7px 10px 7px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  border-radius: 15px;
+  background: #ffe3c4;
+  color: var(--encre);
+  box-shadow: 0 4px 0 #a98a72;
+}
+.replique:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #a98a72;
+}
+.replique b {
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.18;
+}
+.replique .effets {
+  flex: none;
+  max-width: 92px;
+  justify-content: flex-end;
+}
+.clos .compte {
+  background: none;
+}
+.clos > .bulle {
+  opacity: 0.8;
+}
+.ignore .suite .bulle {
+  background: #e02a1c;
+  color: #fff;
+  font-weight: 700;
+}
+.ecrit {
+  display: flex;
+  gap: 5px;
+}
+.ecrit i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: flotte 0.7s ease-in-out infinite;
+}
+.ecrit i:nth-child(2) {
+  animation-delay: 0.12s;
+}
+.ecrit i:nth-child(3) {
+  animation-delay: 0.24s;
+}
+
+/* L'équipe */
+.collegues h2 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.jetons {
+  display: flex;
+  gap: 7px;
+}
+.jetons i {
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: var(--braise);
+  box-shadow: 0 0 12px #ffb02c88;
+}
+.jetons i.use {
+  background: none;
+  box-shadow: inset 0 0 0 3px rgb(255 241 223 / 0.25);
+}
+/* Sur téléphone, le bandeau du haut sert déjà à choisir quelqu'un. */
+.rangee {
+  display: none;
+}
+@media (min-width: 1000px) and (min-height: 560px) {
+  .rangee {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    padding: 0 4px;
+  }
+}
+.vignette.choisie {
+  outline: 3px solid var(--os);
+  outline-offset: 1px;
+}
+.sujet {
+  flex: 1;
+  min-height: 0;
+  margin-bottom: 12px;
+}
+.collegue {
+  --teinte-calme: #4be38a;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.collegue .cadre {
+  flex: 1;
+  min-height: 60px;
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+}
+.collegue .plaque {
+  position: absolute;
+  left: 10px;
+  bottom: 9px;
+}
+.etat {
+  flex: none;
+  display: grid;
+  gap: 6px;
+  padding: 0 4px;
+  font-size: 15px;
+}
+.etat b {
+  font-weight: 800;
+  font-size: 18px;
+}
+.etat em {
+  font-style: normal;
+  color: var(--braise);
+}
+.barre-calme {
+  height: 9px;
+  border-radius: 5px;
+  background: linear-gradient(
+    90deg,
+    var(--teinte-calme) calc(var(--calme) * 1%),
+    #12060c calc(var(--calme) * 1%)
+  );
+}
+.gestes {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+.geste-equipe {
+  min-height: 76px;
+  padding: 9px 8px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 5px 9px;
+  text-align: left;
+  border-radius: 16px;
+  font-size: 23px;
+  background: #ffe3c4;
+  color: var(--encre);
+  box-shadow: 0 5px 0 #a98a72;
+}
+.geste-equipe b {
+  font-weight: 800;
+  font-size: 15px;
+  line-height: 1.08;
+}
+.geste-equipe .effets {
+  grid-column: 1 / -1;
+  justify-content: flex-start;
+}
+.geste-equipe.grave {
+  background: #e02a1c;
+  color: #fff;
+  box-shadow: 0 5px 0 #7c1009;
+}
+.geste-equipe.arme {
+  background: #fff;
+  color: #b3170c;
+}
+.geste-equipe:disabled {
+  opacity: 0.3;
+  pointer-events: none;
+}
+.geste-equipe:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #12060c;
+}
+.desert {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+/* La nuit blanche : un terminal à marteler. */
+.nuit {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 18px;
+  text-align: left;
+  touch-action: none;
+  background: #07140f;
+  color: #58ffb0;
+}
+.nuit .led {
+  font-size: 46px;
+  line-height: 1;
+}
+.journal {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 6px;
+  font-size: 15px;
+}
+.journal code {
+  font-family: ui-monospace, monospace;
+}
+.consigne {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  font-stretch: 62%;
+  font-weight: 900;
+  font-size: 92px;
+  text-transform: uppercase;
+  color: #fff;
+  animation: appelle 0.5s ease-in-out infinite;
+}
+.lance .consigne {
+  display: none;
+}
+.charge {
+  align-self: stretch;
+  height: 16px;
+  border-radius: 8px;
+  background: #0f3325;
+}
+.charge i {
+  display: block;
+  height: 100%;
+  border-radius: 8px;
+  width: calc(var(--charge, 0) * 100%);
+  background: #58ffb0;
+  transition: width 0.1s;
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .chlack,
+  .collegues {
+    padding-top: 12px;
+  }
+  .collegues h2,
+  .chlack h2 {
+    font-size: 24px;
+  }
+  .collegue {
+    display: grid;
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1.5fr);
+  }
+  .geste-equipe {
+    column-gap: 6px;
+    font-size: 18px;
+  }
+  .geste-equipe b {
+    font-size: 13.5px;
+    font-stretch: 85%;
+  }
+  .collegue .gestes {
+    grid-area: 1 / 2 / 3 / 3;
+    align-content: start;
+  }
+}
+@media (max-height: 700px) and (orientation: portrait) {
+  .geste-equipe {
+    min-height: 62px;
+    padding-block: 5px;
+    row-gap: 3px;
+  }
+  .collegue {
+    gap: 7px;
+  }
+  .etat {
+    gap: 4px;
+    font-size: 13.5px;
+  }
+  .sujet {
+    margin-bottom: 10px;
+  }
+  .collegues,
+  .chlack {
+    padding-top: 12px;
+  }
+}

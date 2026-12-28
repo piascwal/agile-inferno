@@ -1,0 +1,256 @@
+.table {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: calc(8px + env(safe-area-inset-top)) var(--bord) calc(16px + env(safe-area-inset-bottom));
+  visibility: hidden;
+}
+.table.visible {
+  visibility: visible;
+}
+.barre {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.cadran {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.cadran .led {
+  min-width: 62px;
+  height: 48px;
+  padding: 0 8px;
+  display: grid;
+  place-items: center;
+  font-size: 38px;
+  line-height: 1;
+  background: #12060c;
+  border-radius: 12px;
+}
+.lieu {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 7px;
+}
+.lieu b {
+  font-stretch: 66%;
+  font-weight: 900;
+  font-size: 23px;
+  line-height: 0.9;
+  text-transform: uppercase;
+  text-shadow:
+    0 0 6px #1c0a16,
+    0 1px 3px #1c0a16;
+}
+.avancee {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.avancee i {
+  flex: 0 1 26px;
+  height: 6px;
+  border-radius: 3px;
+  background: rgb(255 241 223 / 0.22);
+}
+.avancee i.faite {
+  background: var(--os);
+}
+.avancee i.ici {
+  background: var(--feu);
+  box-shadow: 0 0 10px var(--feu);
+}
+.avancee span {
+  font-size: 16px;
+  line-height: 0;
+  opacity: 0.4;
+}
+.avancee span.ici {
+  opacity: 1;
+  color: var(--braise);
+}
+.jauges {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.jauge {
+  position: relative;
+  height: 58px;
+  border-radius: 14px;
+  background: #12060ce0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px 0 11px;
+  transition: scale 0.2s var(--ressort);
+}
+.jauge .niveau {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+}
+.jauge .niveau::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 100%;
+  background: var(--teinte);
+  transform-origin: 50% 100%;
+  clip-path: inset(calc(100% - var(--niveau)) 0 0);
+  transition: clip-path 0.6s var(--sortie);
+  opacity: 0.34;
+}
+.jauge .niveau::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 6px;
+  width: var(--niveau);
+  background: var(--teinte);
+  transition: width 0.6s var(--sortie);
+}
+.intitule {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  font-size: 18px;
+  color: var(--teinte);
+}
+.intitule b {
+  font-size: 12.5px;
+  font-weight: 700;
+  font-stretch: 85%;
+  color: var(--os);
+}
+.valeur {
+  position: relative;
+  font-stretch: 64%;
+  font-weight: 900;
+  font-size: 32px;
+  font-variant-numeric: tabular-nums;
+}
+.jauge.danger {
+  animation: alarme 0.9s ease-in-out infinite;
+}
+.jauge.danger .valeur {
+  color: var(--baisse);
+}
+@keyframes alarme {
+  50% {
+    background: #8a0f0c;
+    box-shadow: 0 0 22px #ff2a1c;
+  }
+}
+.jauge.perd .niveau,
+.jauge.perd .valeur {
+  animation: secoue 0.34s linear;
+}
+.jauge.gagne .valeur {
+  animation: bondit 0.4s var(--ressort);
+}
+@keyframes secoue {
+  20% {
+    transform: translateX(-5px);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+  80% {
+    transform: translateX(-3px);
+  }
+}
+@keyframes bondit {
+  40% {
+    transform: scale(1.3);
+  }
+}
+.bondit {
+  animation: bondit 0.4s var(--ressort);
+}
+.ecart {
+  position: absolute;
+  z-index: 4;
+  right: 4px;
+  bottom: -14px;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-weight: 900;
+  font-stretch: 75%;
+  font-size: 20px;
+  color: #fff;
+  animation: jaillit 1.3s var(--sortie) forwards;
+}
+.ecart.monte {
+  background: #0f9a48;
+}
+.ecart.baisse {
+  background: #e02a1c;
+}
+@keyframes jaillit {
+  0% {
+    transform: translateY(-14px) scale(0.4);
+    opacity: 0;
+  }
+  20%,
+  75% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+}
+.cadran .heure {
+  min-width: 86px;
+  font-size: 27px;
+}
+@media (max-height: 700px) and (orientation: portrait) {
+  .cadran .led,
+  .cadran .rond {
+    height: 40px;
+    font-size: 30px;
+  }
+  .cadran .rond {
+    width: 48px;
+    font-size: 17px;
+  }
+  .cadran .heure {
+    font-size: 24px;
+  }
+}
+@media (max-height: 700px) {
+  .jauge {
+    height: 44px;
+  }
+  .intitule {
+    gap: 2px;
+    font-size: 15px;
+  }
+  .intitule b {
+    font-size: 11.5px;
+  }
+  .valeur {
+    font-size: 28px;
+  }
+}
+@media (min-width: 700px) and (min-height: 1000px) {
+  .table {
+    max-width: 700px;
+    padding-block: 24px;
+  }
+  .jauge {
+    height: 76px;
+  }
+}
