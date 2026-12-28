@@ -10,6 +10,18 @@
   height: 138%;
   overflow: visible;
 }
+/* Dans un cadre plus haut que large, le buste repose sur le bord du bas. */
+.visage,
+.collegue .cadre {
+  container-type: size;
+}
+@container (max-aspect-ratio: 16 / 17) {
+  .portrait.buste {
+    inset: auto 0 0;
+    height: auto;
+    aspect-ratio: 320 / 340;
+  }
+}
 .portrait .cil {
   transform: scaleY(0);
   transform-box: fill-box;
