@@ -22,6 +22,17 @@
     aspect-ratio: 320 / 340;
   }
 }
+/* Dans une bande très basse, le visage se pousse à côté de son étiquette. */
+@container (min-aspect-ratio: 23 / 10) {
+  .collegue .portrait.buste {
+    left: 54%;
+    width: 46%;
+  }
+  .collegue .plaque {
+    flex-wrap: wrap;
+    max-width: 56%;
+  }
+}
 .portrait .cil {
   transform: scaleY(0);
   transform-box: fill-box;

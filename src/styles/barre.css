@@ -46,6 +46,9 @@
   font-size: 23px;
   line-height: 0.9;
   text-transform: uppercase;
+  text-shadow:
+    0 0 6px #1c0a16,
+    0 1px 3px #1c0a16;
 }
 .avancee {
   display: flex;
